@@ -1,0 +1,4 @@
+{
+  "projects": ["id", "project_name", "status"],
+  "milestones": ["id", "project_id", "milestone_name", "due_date", "completed_date"]
+}

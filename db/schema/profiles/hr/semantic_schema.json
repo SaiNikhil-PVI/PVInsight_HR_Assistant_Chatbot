@@ -1,0 +1,195 @@
+{
+  "dialect": "PostgreSQL",
+  "sets": {
+    "workforce": {
+      "tables": [
+        "employee_data",
+        "mst_tag_department",
+        "mst_tag_designation",
+        "mst_tag_locations"
+      ],
+      "use_for": "Employee searches, headcount, current staff, joining dates, departures and employee assignments."
+    },
+    "recruitment": {
+      "tables": [
+        "tag_candidate_data",
+        "mst_tag_department",
+        "mst_tag_designation",
+        "mst_tag_locations"
+      ],
+      "use_for": "Applicants, offers, expected starts, actual starts, backouts and candidate pipeline status."
+    },
+    "staffing_requests": {
+      "tables": [
+        "tag_requisitions_data",
+        "mst_tag_department",
+        "mst_tag_designation",
+        "mst_tag_locations"
+      ],
+      "use_for": "Requisition records, approval status and positions requested by designation, department or location."
+    },
+    "organization": {
+      "tables": [
+        "mst_tag_department",
+        "mst_tag_designation",
+        "mst_tag_locations"
+      ],
+      "use_for": "Department and location catalogs, designations assigned to departments and active master records."
+    },
+    "cross_set_reports": {
+      "tables": [
+        "employee_data",
+        "tag_candidate_data",
+        "tag_requisitions_data",
+        "mst_tag_department",
+        "mst_tag_designation",
+        "mst_tag_locations"
+      ],
+      "use_for": "Compare workforce, pipeline or demand using a shared dimension. Aggregate each fact table independently by its dimension ID before joining results to avoid multiplying counts."
+    }
+  },
+  "tables": {
+    "employee_data": {
+      "row": "One employee record, including current and former employees.",
+      "columns": {
+        "id": "Integer primary key",
+        "candidate_id": "Text reference retained on employee; matching to candidates is unverified",
+        "date_of_joining": "Recorded employee hire date",
+        "reporting_manager_id": "Internal employee ID referencing employee_data.id; use employee self-join with distinct aliases.",
+        "employee_name": "Recorded full name; may not be unique",
+        "employee_number": "Recorded employee code; compare case-insensitively",
+        "designation": "Integer designation ID",
+        "department": "Integer department ID on the employee record",
+        "location": "Integer employee work location ID",
+        "employee_status": "Recorded employee status",
+        "exit_date": "Recorded employee departure date",
+        "created_date": "Record creation timestamp",
+        "modified_date": "Record modification timestamp",
+        "work_experience": "Recorded work experience text; use as stored. If blank, calculate and label organization tenure from date_of_joining to today or recorded exit, whichever is earlier."
+      }
+    },
+    "tag_candidate_data": {
+      "row": "One recruitment candidate record. Repeated candidate IDs may occur; candidate records are not employee records.",
+      "columns": {
+        "id": "Integer primary key",
+        "candidate_id": "Text candidate identifier",
+        "name": "Candidate's full name. Use for candidate lookup and display.",
+        "requisition_id": "Text requisition reference; matching to requisitions is unverified",
+        "designation_id": "Integer designation ID for the proposed role",
+        "department": "Integer department ID on the candidate record",
+        "location": "Integer proposed location ID",
+        "offer_date": "Recorded offer date",
+        "offered_date_of_joining": "Start date given in the offer",
+        "expected_date_of_joining": "Expected start date",
+        "actual_date_of_joining": "Actual recorded start date; use this for candidates who joined",
+        "offer_status": "Recorded offer or pipeline status",
+        "backout_date": "Recorded date on which the candidate backed out",
+        "created_date": "Record creation timestamp",
+        "modified_date": "Record modification timestamp",
+        "work_experience": "Recorded work experience text; use as stored. If blank, calculate and label organization tenure from date_of_joining to today or recorded exit, whichever is earlier."
+
+      }
+    },
+    "tag_requisitions_data": {
+      "row": "One staffing requisition. A requisition may request multiple positions.",
+      "columns": {
+        "id": "Integer primary key for the requisition",
+        "location": "Integer location ID for the request",
+        "department": "Integer department ID on the request",
+        "designation_id": "Integer designation ID for the requested role",
+        "number_of_positions": "Requested position count on this requisition",
+        "approval_status": "Recorded requisition approval status",
+        "created_date": "Record creation timestamp",
+        "modified_date": "Record modification timestamp"
+      }
+    },
+    "mst_tag_department": {
+      "row": "One department in the master table, including inactive or unstaffed departments.",
+      "columns": {
+        "id": "Integer department primary key",
+        "department_name": "Readable department label",
+        "is_active": "Master record flag: TRUE active, FALSE inactive",
+        "created_date": "Record creation timestamp",
+        "modified_date": "Record modification timestamp"
+      }
+    },
+    "mst_tag_designation": {
+      "row": "One designation master record. A title can repeat across departments.",
+      "columns": {
+        "id": "Integer designation primary key",
+        "designations": "Readable job title; the column name is plural",
+        "department": "Integer department ID that owns this designation",
+        "is_active": "Master record flag: TRUE active, FALSE inactive",
+        "created_date": "Record creation timestamp",
+        "modified_date": "Record modification timestamp"
+      }
+    },
+    "mst_tag_locations": {
+      "row": "One location in the master table.",
+      "columns": {
+        "id": "Integer location primary key",
+        "location_name": "Readable location label",
+        "is_active": "Master record flag: TRUE active, FALSE inactive",
+        "created_date": "Record creation timestamp",
+        "modified_date": "Record modification timestamp"
+      }
+    }
+  },
+  "joins": [
+    [
+      "employee_data.designation",
+      "mst_tag_designation.id"
+    ],
+    [
+      "employee_data.department",
+      "mst_tag_department.id"
+    ],
+    [
+      "employee_data.location",
+      "mst_tag_locations.id"
+    ],
+    [
+      "tag_candidate_data.designation_id",
+      "mst_tag_designation.id"
+    ],
+    [
+      "tag_candidate_data.department",
+      "mst_tag_department.id"
+    ],
+    [
+      "tag_candidate_data.location",
+      "mst_tag_locations.id"
+    ],
+    [
+      "tag_requisitions_data.designation_id",
+      "mst_tag_designation.id"
+    ],
+    [
+      "tag_requisitions_data.department",
+      "mst_tag_department.id"
+    ],
+    [
+      "tag_requisitions_data.location",
+      "mst_tag_locations.id"
+    ],
+    [
+      "mst_tag_designation.department",
+      "mst_tag_department.id"
+    ],
+    [
+      "employee_data.reporting_manager_id",
+      "employee_data.id"
+    ]
+  ],
+  "business_rules": [
+  "The department recorded on an employee, candidate or requisition can differ from the department owning its linked designation. Use the record department for direct assignments and the designation department for questions about membership through designations.",
+  "For employees under a department through designations, use mst_tag_department.id = mst_tag_designation.department, then mst_tag_designation.id = employee_data.designation. Resolve TAG as Talent Acquisition Group - TAG by department name, without assuming an ID.",
+  "Current workforce: LOWER(TRIM(employee_status)) IN ('active','working') AND (exit_date IS NULL OR exit_date > CAST(:local_date AS DATE)). Bind the application's supplied local_date. Apply this filter only when the request explicitly asks for currently employed staff or clearly carries that requirement over from a follow-up. Unqualified employee lists and counts, including joining and work-anniversary requests, include all matching records regardless of current employment status.",
+  "Count requisitions with COUNT(*). Count requested positions with COALESCE(SUM(number_of_positions),0). Joined candidates require a valid actual_date_of_joining.",
+  "For candidate joining-date queries, use expected_date_of_joining when offer_status is 'Yet to Join' and actual_date_of_joining when offer_status is 'Joined'. Compare statuses case-insensitively after trimming spaces. For all other statuses, the joining date is NULL. Use this derived date for filtering, display, and sorting.",
+  "Group by master IDs with readable names when counting by dimension. Use LEFT JOIN for optional classifications or master lists that include empty categories. Keep filters in ON when counting matches for each master item including zero.",
+  "Resolve a clear follow-up from the past questions. PVInsight, PVI and our company mean the organization. PV alone may mean PV Engineering or the company.",
+  "No verified record-level candidate-to-requisition or employee-to-candidate joins are exposed. Use shared dimensions for comparisons. Resolve reporting manager with employee_data e LEFT JOIN employee_data m ON e.reporting_manager_id=m.id. Reverse this relationship for direct reports. Never join to employee_number.",
+  "Salary, compensation, separate teams and private contact fields are unavailable."
+]
+}

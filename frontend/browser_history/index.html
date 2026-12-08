@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Browser chat history</title></head>
+<body>
+<script>
+  const storageKey = "pvinsight-hr:browser-history:v1";
+  const origin = location.origin;
+  let reported = false;
+
+  function send(type, fields) {
+    window.parent.postMessage({isStreamlitMessage: true, type, ...fields}, origin);
+  }
+
+  function browserId() {
+    const bytes = crypto.getRandomValues(new Uint8Array(32));
+    const newId = Array.from(bytes, value => value.toString(16).padStart(2, "0")).join("");
+    try {
+      const existing = localStorage.getItem(storageKey);
+      if (/^[0-9a-f]{64}$/.test(existing)) return existing;
+      localStorage.setItem(storageKey, newId);
+    } catch {
+      // If storage is blocked, this page load gets its own history.
+    }
+    return newId;
+  }
+
+  window.addEventListener("message", event => {
+    if (reported || event.source !== window.parent || event.origin !== origin ||
+        event.data?.type !== "streamlit:render") return;
+    reported = true;
+    send("streamlit:setFrameHeight", {height: 0});
+    send("streamlit:setComponentValue", {value: browserId(), dataType: "json"});
+  });
+  send("streamlit:componentReady", {apiVersion: 1});
+</script>
+</body>
+</html>

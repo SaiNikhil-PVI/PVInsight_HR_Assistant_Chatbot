@@ -1,0 +1,80 @@
+{
+  "postgres_schema": "hr_data",
+  "reader_role": "pvinsight_hr_reader",
+  "dataset_marker": "dataset_info",
+  "source_label": "Company TAG · PostgreSQL",
+  "reference_labels": [
+    [
+      "mst_tag_department",
+      "department_name",
+      40
+    ],
+    [
+      "mst_tag_locations",
+      "location_name",
+      30
+    ],
+    [
+      "employee_data",
+      "employee_status",
+      15
+    ],
+    [
+      "tag_candidate_data",
+      "offer_status",
+      15
+    ],
+    [
+      "tag_requisitions_data",
+      "approval_status",
+      15
+    ]
+  ],
+  "ui": {
+    "title": "HR Data Assistant",
+    "workspace": "Human Resources",
+    "description": "Search employee, organization, and recruitment records.",
+    "placeholder": "Ask a question about your HR data",
+    "cards": [
+      {
+        "label": "Employee lookup",
+        "description": "List employee names and employee numbers",
+        "question": "List employees",
+        "demo_description": "Open a sample employee profile",
+        "demo_question": "Show employee DEMO01"
+      },
+      {
+        "label": "Departments",
+        "description": "View employee counts by department",
+        "question": "Show employees by department"
+      },
+      {
+        "label": "Joining dates",
+        "description": "Find employees who joined this year",
+        "question": "Who joined this year?"
+      },
+      {
+        "label": "Designations",
+        "description": "Count working employees with a developer title",
+        "question": "How many developers are present?"
+      },
+      {
+        "label": "Locations",
+        "description": "Compare current headcount across offices",
+        "question": "Current headcount by location"
+      },
+      {
+        "label": "Recruitment",
+        "description": "Count pending requisitions",
+        "question": "How many pending requisitions?"
+      }
+    ],
+    "suggestions": [
+      "Whose first name starts with M?",
+      "Who joined the Automation team this year?",
+      "Who directly reports to Hardik?",
+      "Show employees by department",
+      "How many employees joined in April 2026?"
+    ]
+  }
+}

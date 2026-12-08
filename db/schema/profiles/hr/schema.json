@@ -1,0 +1,68 @@
+{
+  "mst_tag_locations": [
+    "id",
+    "location_name",
+    "is_active",
+    "created_date",
+    "modified_date"
+  ],
+  "mst_tag_department": [
+    "id",
+    "department_name",
+    "is_active",
+    "created_date",
+    "modified_date"
+  ],
+  "mst_tag_designation": [
+    "id",
+    "designations",
+    "department",
+    "is_active",
+    "created_date",
+    "modified_date"
+  ],
+  "tag_requisitions_data": [
+    "id",
+    "location",
+    "department",
+    "designation_id",
+    "number_of_positions",
+    "approval_status",
+    "created_date",
+    "modified_date"
+  ],
+  "tag_candidate_data": [
+    "id",
+    "candidate_id",
+    "name",
+    "requisition_id",
+    "designation_id",
+    "department",
+    "location",
+    "offer_date",
+    "offered_date_of_joining",
+    "expected_date_of_joining",
+    "actual_date_of_joining",
+    "offer_status",
+    "backout_date",
+    "created_date",
+    "modified_date",
+    "work_experience"
+  ],
+  "employee_data": [
+    "id",
+    "candidate_id",
+    "date_of_joining",
+    "reporting_manager_id",
+    "employee_name",
+    "employee_number",
+    "designation",
+    "department",
+    "location",
+    "employee_status",
+    "exit_date",
+    "created_date",
+    "modified_date",
+    "work_experience"
+  ]
+}

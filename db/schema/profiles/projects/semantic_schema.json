@@ -1,0 +1,30 @@
+{
+  "sets": {
+    "Project delivery": {
+      "tables": ["projects", "milestones"],
+      "use_for": "Project statuses, milestone schedules, and completion tracking."
+    }
+  },
+  "tables": {
+    "projects": {
+      "row": "One row per project.",
+      "columns": {
+        "id": "Project primary key",
+        "project_name": "Display name of the project",
+        "status": "Project status: Planned, In Progress, or Complete"
+      }
+    },
+    "milestones": {
+      "row": "One row per project milestone.",
+      "columns": {
+        "id": "Milestone primary key",
+        "project_id": "Foreign key to the parent project",
+        "milestone_name": "Display name of the milestone",
+        "due_date": "Scheduled milestone date",
+        "completed_date": "Completion date, null until completed"
+      }
+    }
+  },
+  "joins": [["milestones.project_id", "projects.id"]],
+  "business_rules": []
+}
