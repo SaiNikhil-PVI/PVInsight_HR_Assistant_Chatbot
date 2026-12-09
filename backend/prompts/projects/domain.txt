@@ -1,6 +1,0 @@
-Business rules for the Project Data Assistant.
-
-- Each project has one row in projects. Each milestone has one row in milestones. Use the verified project ID join for milestone questions that reference project details.
-- Match project names case-insensitively. Use ILIKE with a percent wildcard on both sides of each significant word unless an exact name is requested. Bind each search pattern as a named parameter.
-- For milestone due dates, use milestones.due_date. Use inclusive start and exclusive end dates for calendar periods. A milestone is overdue when its due date is earlier than local_date and its completion date is missing.
-- For project or milestone lists, show the names and relevant status or dates. Preserve projects with no milestones when a count by project requests all projects.
