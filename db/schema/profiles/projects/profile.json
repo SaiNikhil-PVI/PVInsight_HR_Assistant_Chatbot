@@ -1,0 +1,21 @@
+{
+  "postgres_schema": "project_data",
+  "reader_role": "pvinsight_project_reader",
+  "source_label": "Projects · PostgreSQL",
+  "reference_labels": [
+    [
+      "projects",
+      "status",
+      30
+    ]
+  ],
+  "ui": {
+    "title": "Project Data Assistant",
+    "workspace": "Project Delivery",
+    "description": "Search projects and milestones.",
+    "suggestions": [
+      "How many projects are in progress?",
+      "List milestones due this month."
+    ]
+  }
+}

@@ -34,7 +34,6 @@ def system_prompt():
     profile = load_profile()
     paths = (PROMPTS / 'query_contract.txt', PROMPTS / profile.name / 'domain.txt')
     return '\n\n'.join([
-        paths[0].read_text(encoding='utf-8-sig').strip(),
+        *(path.read_text(encoding='utf-8-sig').strip() for path in paths),
         catalog_prompt(profile.catalog),
-        paths[1].read_text(encoding='utf-8-sig').strip(),
     ])

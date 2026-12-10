@@ -222,7 +222,7 @@ def display_result(result):
         if result.get('model_calls'):
             timing.append(result['model'])
             if result['model_calls'] > 1:
-                timing.append(f"{result['model_calls']} model calls")
+                timing.append('1 retry')
         st.caption(' · '.join(timing))
     if result.get('suggested_question'):
         st.caption('Suggested question')

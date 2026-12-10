@@ -1,9 +1,7 @@
 """Ask the local model for a query plan and execute authorized PostgreSQL queries."""
 from datetime import date, datetime
 import json
-import logging
 import math
-import os
 import re
 from decimal import Decimal
 import psycopg
@@ -102,9 +100,7 @@ def database_result(sql, parameters, dsn):
         else:
             message = f'{label}: {value}'
     else:
-        count = len(rows)
-        noun = 'record' if count == 1 else 'records'
-        message = f'Showing {count:,} matching {noun}.' if truncated else f'Found {count:,} matching {noun}.'
+        message = 'Matching records are shown below.'
     return dict(message=message, reply_type='database result', sql=sql, parameters=parameters,
                 columns=columns, rows=rows, truncated=truncated)
 
@@ -139,16 +135,10 @@ def ask(question, context=()):
                 result = dict(message=plan['message'].strip()[:1500], reply_type=action)
         except requests.RequestException:
             return failure(f'Could not get a reply from {model}. Check that Ollama is running and the model is installed.')
-        except (UnsafeQuery, ValueError, psycopg.ProgrammingError, psycopg.DataError) as error:
-            if isinstance(error, UnsafeQuery):
-                if os.environ.get('PVINSIGHT_DEBUG_SQL_REJECTION') == '1':
-                    rejected_sql = plan['sql'].strip() if plan else ''
-                    logging.getLogger(__name__).warning(
-                        'PVInsight rejected generated SQL: %r', rejected_sql[:2400], exc_info=True
-                    )
-                if attempt == 1:
-                    return failure('The generated SQL did not meet the read-only database access rules.')
-            elif attempt == 1:
+        except UnsafeQuery:
+            return failure('The generated SQL did not meet the read-only database access rules.')
+        except (ValueError, psycopg.ProgrammingError, psycopg.DataError) as error:
+            if attempt == 1:
                 return failure(f'{model} could not produce a valid query or reply. Try rephrasing the question.')
             details['repair'] = {
                 'previous_sql': plan['sql'][:2400] if plan else '',

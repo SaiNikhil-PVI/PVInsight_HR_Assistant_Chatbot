@@ -87,7 +87,6 @@ def catalog_prompt(catalog):
     for name, table in catalog['tables'].items():
         columns = '; '.join(f"{field}: {meaning}" for field, meaning in table['columns'].items())
         sections.append(f"{name}: {table['row']} {columns}")
-    sections.append('Use the following verified relationships to join records.')
-    sections.extend(f'Match {left} to {right}.' for left, right in catalog['joins'])
+    sections.append('Verified joins: ' + '; '.join(' = '.join(join) for join in catalog['joins']))
     sections.extend(catalog['business_rules'])
     return '\n'.join(sections)
